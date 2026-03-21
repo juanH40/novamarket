@@ -1,0 +1,198 @@
+/* Variables de color */
+:root {
+  --primario: #6C63FF;
+  --primario-oscuro: #5A52D5;
+  --secundario: #FF6584;
+  --fondo: #F8F9FA;
+  --fondo-card: #FFFFFF;
+  --texto: #2D3748;
+  --texto-suave: #718096;
+  --borde: #E2E8F0;
+  --exito: #48BB78;
+  --error: #FC8181;
+  --sombra: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  line-height: 1.6;
+}
+
+/* NAVBAR */
+.navbar {
+  background: white;
+  padding: 1rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--sombra);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.navbar-brand {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--primario);
+  text-decoration: none;
+}
+
+.navbar-links {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.navbar-links a {
+  text-decoration: none;
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+  transition: color 0.2s;
+}
+
+.navbar-links a:hover {
+  color: var(--primario);
+}
+
+/* BOTONES */
+.btn {
+  padding: 0.6rem 1.4rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-primario {
+  background: var(--primario);
+  color: white;
+}
+
+.btn-primario:hover {
+  background: var(--primario-oscuro);
+  transform: translateY(-1px);
+}
+
+.btn-secundario {
+  background: white;
+  color: var(--primario);
+  border: 1.5px solid var(--primario);
+}
+
+.btn-secundario:hover {
+  background: var(--primario);
+  color: white;
+}
+
+.btn-peligro {
+  background: var(--error);
+  color: white;
+}
+
+/* CARDS */
+.card {
+  background: var(--fondo-card);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+  padding: 1.5rem;
+  border: 1px solid var(--borde);
+}
+
+/* FORMULARIOS */
+.form-group {
+  margin-bottom: 1.2rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--texto-suave);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border: 1.5px solid var(--borde);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  transition: border-color 0.2s;
+  background: white;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--primario);
+}
+
+/* MENSAJES */
+.mensaje-error {
+  background: #FFF5F5;
+  color: var(--error);
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--error);
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.mensaje-exito {
+  background: #F0FFF4;
+  color: var(--exito);
+  padding: 0.8rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--exito);
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+/* CONTENEDOR */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* GRID */
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+/* LOADING */
+.loading {
+  text-align: center;
+  padding: 3rem;
+  color: var(--texto-suave);
+}
+
+/* STARS */
+.estrellas {
+  color: #F6AD55;
+  font-size: 1.1rem;
+}

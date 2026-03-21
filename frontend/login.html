@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaMarket — Iniciar sesión</title>
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #6C63FF22, #FF658422);
+    }
+    .auth-container {
+      width: 100%;
+      max-width: 420px;
+      padding: 1rem;
+    }
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .auth-logo a {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primario);
+      text-decoration: none;
+    }
+    .auth-logo p {
+      color: var(--texto-suave);
+      font-size: 0.95rem;
+      margin-top: 0.3rem;
+    }
+    .tabs {
+      display: flex;
+      background: var(--fondo);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 1.5rem;
+    }
+    .tab {
+      flex: 1;
+      padding: 0.6rem;
+      text-align: center;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: var(--texto-suave);
+      transition: all 0.2s;
+    }
+    .tab.activo {
+      background: white;
+      color: var(--primario);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .form-seccion { display: none; }
+    .form-seccion.activo { display: block; }
+    .rol-selector {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+    .rol-btn {
+      flex: 1;
+      padding: 0.8rem;
+      border: 2px solid var(--borde);
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      background: white;
+    }
+    .rol-btn.activo {
+      border-color: var(--primario);
+      background: #6C63FF11;
+    }
+    .rol-btn .rol-icon { font-size: 1.5rem; }
+    .rol-btn .rol-nombre { font-size: 0.85rem; font-weight: 500; margin-top: 0.3rem; }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-logo">
+      <a href="/index.html">🛍️ NovaMarket</a>
+      <p>Tu plaza digital favorita</p>
+    </div>
+
+    <div class="card">
+      <!-- TABS -->
+      <div class="tabs">
+        <div class="tab activo" onclick="mostrarTab('login')">Iniciar sesión</div>
+        <div class="tab" onclick="mostrarTab('registro')">Registrarse</div>
+      </div>
+
+      <!-- LOGIN -->
+      <div class="form-seccion activo" id="form-login">
+        <div id="error-login" class="mensaje-error" style="display:none"></div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="tu@email.com">
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="login-password" placeholder="••••••••">
+        </div>
+        <button class="btn btn-primario" style="width:100%" onclick="hacerLogin()">
+          Iniciar sesión
+        </button>
+      </div>
+
+      <!-- REGISTRO -->
+      <div class="form-seccion" id="form-registro">
+        <div id="error-registro" class="mensaje-error" style="display:none"></div>
+        <div id="exito-registro" class="mensaje-exito" style="display:none"></div>
+        <div class="form-group">
+          <label>Nombre completo</label>
+          <input type="text" id="reg-nombre" placeholder="Tu nombre">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="reg-email" placeholder="tu@email.com">
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="reg-password" placeholder="••••••••">
+        </div>
+        <div class="form-group">
+          <label>Quiero ser</label>
+          <div class="rol-selector">
+            <div class="rol-btn activo" id="rol-cliente" onclick="seleccionarRol('cliente')">
+              <div class="rol-icon">🛒</div>
+              <div class="rol-nombre">Cliente</div>
+            </div>
+            <div class="rol-btn" id="rol-vendedor" onclick="seleccionarRol('vendedor')">
+              <div class="rol-icon">🏪</div>
+              <div class="rol-nombre">Vendedor</div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primario" style="width:100%" onclick="hacerRegistro()">
+          Crear cuenta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    let rolSeleccionado = 'cliente'
+
+    const mostrarTab = (tab) => {
+      document.querySelectorAll('.tab').forEach((t, i) => {
+        t.classList.toggle('activo', (tab === 'login' && i === 0) || (tab === 'registro' && i === 1))
+      })
+      document.getElementById('form-login').classList.toggle('activo', tab === 'login')
+      document.getElementById('form-registro').classList.toggle('activo', tab === 'registro')
+    }
+
+    const seleccionarRol = (rol) => {
+      rolSeleccionado = rol
+      document.getElementById('rol-cliente').classList.toggle('activo', rol === 'cliente')
+      document.getElementById('rol-vendedor').classList.toggle('activo', rol === 'vendedor')
+    }
+
+    const hacerLogin = async () => {
+      const email    = document.getElementById('login-email').value
+      const password = document.getElementById('login-password').value
+      const errorEl  = document.getElementById('error-login')
+      errorEl.style.display = 'none'
+      try {
+        const data = await authAPI.login(email, password)
+        if (data.error) {
+          errorEl.textContent = data.error
+          errorEl.style.display = 'block'
+          return
+        }
+        setToken(data.token)
+        setUsuario(data.usuario)
+        window.location.href = data.usuario.rol === 'vendedor' ? '/dashboard.html' : '/index.html'
+      } catch {
+        errorEl.textContent = 'Error de conexión'
+        errorEl.style.display = 'block'
+      }
+    }
+
+    const hacerRegistro = async () => {
+      const nombre   = document.getElementById('reg-nombre').value
+      const email    = document.getElementById('reg-email').value
+      const password = document.getElementById('reg-password').value
+      const errorEl  = document.getElementById('error-registro')
+      const exitoEl  = document.getElementById('exito-registro')
+      errorEl.style.display = 'none'
+      exitoEl.style.display = 'none'
+      try {
+        const data = await authAPI.register(nombre, email, password, rolSeleccionado)
+        if (data.error) {
+          errorEl.textContent = data.error
+          errorEl.style.display = 'block'
+          return
+        }
+        exitoEl.textContent = '¡Cuenta creada! Ahora inicia sesión.'
+        exitoEl.style.display = 'block'
+        setTimeout(() => mostrarTab('login'), 2000)
+      } catch {
+        errorEl.textContent = 'Error de conexión'
+        errorEl.style.display = 'block'
+      }
+    }
+  </script>
+</body>
+</html>

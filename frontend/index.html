@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaMarket — Plaza Digital</title>
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .hero {
+      background: linear-gradient(135deg, #6C63FF, #FF6584);
+      color: white;
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+    .hero h1 { font-size: 2.8rem; margin-bottom: 1rem; }
+    .hero p { font-size: 1.2rem; opacity: 0.9; margin-bottom: 2rem; }
+    .hero-btns { display: flex; gap: 1rem; justify-content: center; }
+    .btn-blanco { background: white; color: #6C63FF; }
+    .btn-blanco:hover { background: #f0f0f0; }
+
+    .seccion { padding: 3rem 0; }
+    .seccion-titulo {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .seccion-subtitulo {
+      color: var(--texto-suave);
+      margin-bottom: 2rem;
+    }
+
+    .stand-card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--sombra);
+      transition: transform 0.2s;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    .stand-card:hover { transform: translateY(-4px); }
+    .stand-banner {
+      height: 100px;
+      background: linear-gradient(135deg, #6C63FF, #FF6584);
+    }
+    .stand-info { padding: 1.2rem; }
+    .stand-nombre { font-weight: 700; font-size: 1.1rem; margin-bottom: 0.3rem; }
+    .stand-desc { color: var(--texto-suave); font-size: 0.9rem; }
+
+    .producto-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--sombra);
+      transition: transform 0.2s;
+      cursor: pointer;
+    }
+    .producto-card:hover { transform: translateY(-4px); }
+    .producto-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      background: var(--fondo);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--texto-suave);
+      font-size: 2rem;
+    }
+    .producto-info { padding: 1rem; }
+    .producto-nombre { font-weight: 600; margin-bottom: 0.3rem; }
+    .producto-precio { color: var(--primario); font-weight: 700; font-size: 1.1rem; }
+    .producto-precio-original {
+      color: var(--texto-suave);
+      text-decoration: line-through;
+      font-size: 0.85rem;
+      margin-left: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="/index.html" class="navbar-brand">🛍️ NovaMarket</a>
+    <div class="navbar-links">
+      <a href="/index.html">Plaza</a>
+      <a href="/login.html" id="btn-login">Iniciar sesión</a>
+      <a href="/dashboard.html" id="btn-dashboard" style="display:none">Mi tienda</a>
+      <a href="#" id="btn-logout" style="display:none" onclick="logout()">Salir</a>
+      <span id="nombre-usuario" style="color: var(--primario); font-weight:600"></span>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <h1>Bienvenido a NovaMarket</h1>
+    <p>La plaza digital donde cada vendedor tiene su propio stand único</p>
+    <div class="hero-btns">
+      <a href="/login.html" class="btn btn-blanco">Comenzar a vender</a>
+      <a href="#stands" class="btn btn-secundario" style="color:white; border-color:white">Explorar plaza</a>
+    </div>
+  </section>
+
+  <!-- STANDS -->
+  <section class="seccion" id="stands">
+    <div class="container">
+      <h2 class="seccion-titulo">Stands de la plaza</h2>
+      <p class="seccion-subtitulo">Descubre los vendedores de NovaMarket</p>
+      <div class="grid-3" id="lista-stands">
+        <div class="loading">Cargando stands...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCTOS DESTACADOS -->
+  <section class="seccion" style="background: white;">
+    <div class="container">
+      <h2 class="seccion-titulo">Productos destacados</h2>
+      <p class="seccion-subtitulo">Los más populares de la plaza</p>
+      <div class="grid-4" id="lista-productos">
+        <div class="loading">Cargando productos...</div>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/plaza.js"></script>
+</body>
+</html>

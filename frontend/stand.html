@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaMarket — Stand</title>
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .stand-banner {
+      height: 200px;
+      background: linear-gradient(135deg, #6C63FF, #FF6584);
+      display: flex;
+      align-items: flex-end;
+      padding: 2rem;
+    }
+    .stand-banner-info { color: white; }
+    .stand-banner-nombre {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+    .stand-banner-desc { opacity: 0.9; font-size: 1rem; }
+
+    .stand-content {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .producto-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--sombra);
+      transition: transform 0.2s;
+    }
+    .producto-card:hover { transform: translateY(-4px); }
+    .producto-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      background: var(--fondo);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+    }
+    .producto-info { padding: 1rem; }
+    .producto-nombre { font-weight: 600; margin-bottom: 0.5rem; }
+    .producto-precios { margin-bottom: 0.5rem; }
+    .producto-precio {
+      color: var(--primario);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .producto-precio-original {
+      color: var(--texto-suave);
+      text-decoration: line-through;
+      font-size: 0.85rem;
+      margin-left: 0.5rem;
+    }
+    .producto-rating { color: #F6AD55; margin-bottom: 0.8rem; }
+    .btn-agregar {
+      width: 100%;
+      padding: 0.6rem;
+      background: var(--primario);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+    .btn-agregar:hover { background: var(--primario-oscuro); }
+
+    /* Modal producto */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.activo { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .modal-titulo { font-size: 1.3rem; font-weight: 700; }
+    .btn-cerrar {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--texto-suave);
+    }
+    .review-item {
+      padding: 0.8rem 0;
+      border-bottom: 1px solid var(--borde);
+    }
+    .review-item:last-child { border-bottom: none; }
+    .review-autor { font-weight: 600; font-size: 0.9rem; }
+    .review-texto { color: var(--texto-suave); font-size: 0.9rem; margin-top: 0.3rem; }
+
+    .carrito-flotante {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--primario);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 1rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(108,99,255,0.4);
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      transition: transform 0.2s;
+    }
+    .carrito-flotante:hover { transform: scale(1.05); }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="/index.html" class="navbar-brand">🛍️ NovaMarket</a>
+    <div class="navbar-links">
+      <a href="/index.html">Plaza</a>
+      <a href="/login.html" id="btn-login">Iniciar sesión</a>
+      <a href="/dashboard.html" id="btn-dashboard" style="display:none">Mi tienda</a>
+      <a href="#" id="btn-logout" style="display:none" onclick="logout()">Salir</a>
+      <span id="nombre-usuario" style="color:var(--primario);font-weight:600"></span>
+    </div>
+  </nav>
+
+  <!-- BANNER DEL STAND -->
+  <div class="stand-banner" id="stand-banner">
+    <div class="stand-banner-info">
+      <div class="stand-banner-nombre" id="stand-nombre">Cargando...</div>
+      <div class="stand-banner-desc" id="stand-desc"></div>
+    </div>
+  </div>
+
+  <!-- PRODUCTOS -->
+  <div class="stand-content">
+    <h2 style="margin-bottom:1.5rem">Productos</h2>
+    <div class="grid-4" id="lista-productos">
+      <div class="loading">Cargando productos...</div>
+    </div>
+  </div>
+
+  <!-- CARRITO FLOTANTE -->
+  <button class="carrito-flotante" id="btn-carrito" onclick="window.location='/carrito.html'">
+    🛒 Ver carrito (<span id="carrito-count">0</span>)
+  </button>
+
+  <!-- MODAL PRODUCTO -->
+  <div class="modal-overlay" id="modal-producto">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-titulo" id="modal-prod-nombre"></span>
+        <button class="btn-cerrar" onclick="cerrarModal()">×</button>
+      </div>
+      <div style="font-size:4rem;text-align:center;margin-bottom:1rem">🛍️</div>
+      <p id="modal-prod-desc" style="color:var(--texto-suave);margin-bottom:1rem"></p>
+      <div style="margin-bottom:1rem">
+        <span class="producto-precio" id="modal-prod-precio"></span>
+        <span class="producto-precio-original" id="modal-prod-precio-original"></span>
+      </div>
+      <div class="producto-rating" id="modal-prod-rating"></div>
+      <div style="display:flex;gap:1rem;align-items:center;margin-bottom:1.5rem">
+        <label>Cantidad:</label>
+        <input type="number" id="modal-cantidad" value="1" min="1" style="width:80px;padding:0.4rem;border:1px solid var(--borde);border-radius:6px">
+      </div>
+      <button class="btn-agregar" onclick="agregarAlCarrito()">🛒 Agregar al carrito</button>
+
+      <div style="margin-top:1.5rem">
+        <h4 style="margin-bottom:1rem">Reseñas</h4>
+        <div id="lista-reviews">
+          <p style="color:var(--texto-suave)">Sin reseñas aún</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    let productoActual = null
+    let carrito = JSON.parse(localStorage.getItem('carrito') || '[]')
+
+    const slug = new URLSearchParams(window.location.search).get('slug')
+
+    const cargarStand = async () => {
+      if (!slug) {
+        window.location.href = '/index.html'
+        return
+      }
+      try {
+        const data = await tiendasAPI.obtener(slug)
+        if (data.error) {
+          window.location.href = '/index.html'
+          return
+        }
+        const t = data.tienda
+        document.title = `${t.nombre} — NovaMarket`
+        document.getElementById('stand-nombre').textContent = t.nombre
+        document.getElementById('stand-desc').textContent = t.descripcion || ''
+        document.getElementById('stand-banner').style.background =
+          `linear-gradient(135deg, ${t.color_primario}, ${t.color_secundario})`
+
+        cargarProductos(t.id)
+      } catch (err) {
+        console.error(err)
+      }
+    }
+
+    const cargarProductos = async (tiendaId) => {
+      try {
+        const data = await productosAPI.listar({ tienda: tiendaId })
+        const contenedor = document.getElementById('lista-productos')
+        if (!data.productos || data.productos.length === 0) {
+          contenedor.innerHTML = '<p style="color:var(--texto-suave)">Esta tienda no tiene productos aún.</p>'
+          return
+        }
+        contenedor.innerHTML = data.productos.map(p => `
+          <div class="producto-card" onclick="abrirProducto(${p.id})">
+            <div class="producto-img">
+              ${p.imagen_url 
+                ? `<img src="${p.imagen_url}" alt="${p.nombre}" style="width:100%;height:180px;object-fit:cover;" onerror="this.parentElement.innerHTML='🛍️'">`
+                : '🛍️'
+              }
+            </div>
+            <div class="producto-info">
+              <div class="producto-nombre">${p.nombre}</div>
+              <div class="producto-precios">
+                <span class="producto-precio">$${parseFloat(p.precio).toFixed(2)}</span>
+                ${p.precio_original ? `<span class="producto-precio-original">$${parseFloat(p.precio_original).toFixed(2)}</span>` : ''}
+              </div>
+              <div class="producto-rating">${'★'.repeat(Math.round(p.rating_promedio || 0))}${'☆'.repeat(5 - Math.round(p.rating_promedio || 0))}</div>
+              <button class="btn-agregar" onclick="event.stopPropagation();agregarRapido(${JSON.stringify(p).replace(/"/g, '&quot;')})">🛒 Agregar</button>
+            </div>
+          </div>
+        `).join('')
+      } catch (err) {
+        console.error(err)
+      }
+    }
+
+    const abrirProducto = async (id) => {
+      try {
+        const data = await productosAPI.obtener(id)
+        productoActual = data.producto
+        document.getElementById('modal-prod-nombre').textContent = productoActual.nombre
+        document.getElementById('modal-prod-desc').textContent = productoActual.descripcion || ''
+        document.getElementById('modal-prod-precio').textContent = `$${parseFloat(productoActual.precio).toFixed(2)}`
+        document.getElementById('modal-prod-precio-original').textContent =
+          productoActual.precio_original ? `$${parseFloat(productoActual.precio_original).toFixed(2)}` : ''
+        document.getElementById('modal-prod-rating').textContent =
+          '★'.repeat(Math.round(productoActual.rating_promedio || 0)) +
+          '☆'.repeat(5 - Math.round(productoActual.rating_promedio || 0))
+
+        const reviewsEl = document.getElementById('lista-reviews')
+        if (data.reviews && data.reviews.length > 0) {
+          reviewsEl.innerHTML = data.reviews.map(r => `
+            <div class="review-item">
+              <div class="review-autor">${'★'.repeat(r.calificacion)} Usuario #${r.usuario_id}</div>
+              <div class="review-texto">${r.comentario || ''}</div>
+            </div>
+          `).join('')
+        } else {
+          reviewsEl.innerHTML = '<p style="color:var(--texto-suave)">Sin reseñas aún</p>'
+        }
+
+        document.getElementById('modal-producto').classList.add('activo')
+      } catch (err) {
+        console.error(err)
+      }
+    }
+
+    const cerrarModal = () => {
+      document.getElementById('modal-producto').classList.remove('activo')
+    }
+
+    const agregarAlCarrito = () => {
+      if (!productoActual) return
+      const cantidad = parseInt(document.getElementById('modal-cantidad').value)
+      agregarItem(productoActual, cantidad)
+      cerrarModal()
+    }
+
+    const agregarRapido = (producto) => {
+      agregarItem(producto, 1)
+    }
+
+    const agregarItem = (producto, cantidad) => {
+      const existente = carrito.find(i => i.producto_id === producto.id)
+      if (existente) {
+        existente.cantidad += cantidad
+      } else {
+        carrito.push({
+          producto_id: producto.id,
+          nombre: producto.nombre,
+          precio_unitario: parseFloat(producto.precio),
+          cantidad
+        })
+      }
+      localStorage.setItem('carrito', JSON.stringify(carrito))
+      actualizarCarritoBtn()
+    }
+
+    const actualizarCarritoBtn = () => {
+      const total = carrito.reduce((s, i) => s + i.cantidad, 0)
+      document.getElementById('carrito-count').textContent = total
+      const btn = document.getElementById('btn-carrito')
+      btn.style.display = total > 0 ? 'flex' : 'none'
+    }
+
+    const manejarNavbar = () => {
+      const token = getToken()
+      if (token) {
+        document.getElementById('btn-login').style.display = 'none'
+        document.getElementById('btn-logout').style.display = 'block'
+        const usuario = getUsuario()
+        if (usuario.rol === 'vendedor') {
+          document.getElementById('btn-dashboard').style.display = 'block'
+        }
+        mostrarUsuario()
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      manejarNavbar()
+      actualizarCarritoBtn()
+      cargarStand()
+    })
+  </script>
+</body>
+</html>
+```
+
+Guarda con `Ctrl+S` y abre en el navegador:
+```
+http://novamarket.local/stand.html?slug=tienda-de-juancoe

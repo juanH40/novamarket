@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaMarket — Mi Dashboard</title>
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: calc(100vh - 64px);
+    }
+    .sidebar {
+      background: white;
+      border-right: 1px solid var(--borde);
+      padding: 2rem 1rem;
+    }
+    .sidebar-menu { list-style: none; }
+    .sidebar-menu li {
+      margin-bottom: 0.5rem;
+    }
+    .sidebar-menu a {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--texto-suave);
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+    .sidebar-menu a:hover,
+    .sidebar-menu a.activo {
+      background: #6C63FF11;
+      color: var(--primario);
+    }
+    .main-content { padding: 2rem; }
+    .page-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+    .page-subtitle {
+      color: var(--texto-suave);
+      margin-bottom: 2rem;
+    }
+    .metricas {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .metrica-card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: var(--sombra);
+      border-left: 4px solid var(--primario);
+    }
+    .metrica-valor {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primario);
+    }
+    .metrica-label {
+      color: var(--texto-suave);
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+    }
+    .seccion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .producto-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      border-bottom: 1px solid var(--borde);
+    }
+    .producto-row:last-child { border-bottom: none; }
+    .producto-row-info { flex: 1; }
+    .producto-row-nombre { font-weight: 600; }
+    .producto-row-cat { color: var(--texto-suave); font-size: 0.85rem; }
+    .badge {
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    .badge-exito { background: #F0FFF4; color: var(--exito); }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.activo { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .modal-titulo { font-size: 1.2rem; font-weight: 700; }
+    .btn-cerrar {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--texto-suave);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="/index.html" class="navbar-brand">🛍️ NovaMarket</a>
+    <div class="navbar-links">
+      <span id="nombre-usuario" style="color:var(--primario);font-weight:600"></span>
+      <a href="/index.html">Ver plaza</a>
+      <a href="#" onclick="logout()">Cerrar sesión</a>
+    </div>
+  </nav>
+
+  <div class="dashboard-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <ul class="sidebar-menu">
+        <li><a href="#" class="activo">📊 Dashboard</a></li>
+        <li><a href="#" onclick="mostrarSeccion('productos')">📦 Mis productos</a></li>
+        <li><a href="#" onclick="mostrarSeccion('tienda')">🏪 Mi tienda</a></li>
+        <li><a href="/index.html">🛍️ Ver plaza</a></li>
+      </ul>
+    </aside>
+
+    <!-- CONTENIDO -->
+    <main class="main-content">
+
+      <!-- SECCION DASHBOARD -->
+      <div id="seccion-dashboard">
+        <h1 class="page-title">Bienvenido, <span id="nombre-dash"></span></h1>
+        <p class="page-subtitle">Resumen de tu tienda en NovaMarket</p>
+
+        <div class="metricas">
+          <div class="metrica-card">
+            <div class="metrica-valor" id="total-productos">0</div>
+            <div class="metrica-label">Productos activos</div>
+          </div>
+          <div class="metrica-card" style="border-color: var(--secundario)">
+            <div class="metrica-valor" style="color:var(--secundario)" id="total-ordenes">0</div>
+            <div class="metrica-label">Órdenes recibidas</div>
+          </div>
+          <div class="metrica-card" style="border-color: var(--exito)">
+            <div class="metrica-valor" style="color:var(--exito)" id="rating-promedio">0</div>
+            <div class="metrica-label">Rating promedio</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="seccion-header">
+            <h3>Mis productos</h3>
+            <button class="btn btn-primario" onclick="abrirModalProducto()">+ Agregar producto</button>
+          </div>
+          <div id="lista-productos-dash">
+            <div class="loading">Cargando productos...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECCION MI TIENDA -->
+      <div id="seccion-tienda" style="display:none">
+        <h1 class="page-title">Mi tienda</h1>
+        <p class="page-subtitle">Personaliza tu stand en NovaMarket</p>
+        <div class="card">
+          <div id="error-tienda" class="mensaje-error" style="display:none"></div>
+          <div id="exito-tienda" class="mensaje-exito" style="display:none"></div>
+          <div class="form-group">
+            <label>Nombre de la tienda</label>
+            <input type="text" id="tienda-nombre" placeholder="Mi tienda increíble">
+          </div>
+          <div class="form-group">
+            <label>Descripción</label>
+            <textarea id="tienda-desc" rows="3" placeholder="Describe tu tienda..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Color primario</label>
+            <input type="color" id="tienda-color1" value="#6C63FF">
+          </div>
+          <div class="form-group">
+            <label>Color secundario</label>
+            <input type="color" id="tienda-color2" value="#FF6584">
+          </div>
+          <button class="btn btn-primario" onclick="guardarTienda()">Guardar cambios</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL NUEVO PRODUCTO -->
+  <div class="modal-overlay" id="modal-producto">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-titulo">Agregar producto</span>
+        <button class="btn-cerrar" onclick="cerrarModalProducto()">×</button>
+      </div>
+      <div id="error-producto" class="mensaje-error" style="display:none"></div>
+      <div class="form-group">
+        <label>Nombre del producto</label>
+        <input type="text" id="prod-nombre" placeholder="Ej: Audífonos Bluetooth">
+      </div>
+      <div class="form-group">
+        <label>Descripción</label>
+        <textarea id="prod-desc" rows="2" placeholder="Describe el producto..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Precio</label>
+        <input type="number" id="prod-precio" placeholder="0.00" step="0.01">
+      </div>
+      <div class="form-group">
+        <label>Precio original (opcional)</label>
+        <input type="number" id="prod-precio-original" placeholder="0.00" step="0.01">
+      </div>
+      <div class="form-group">
+        <label>Stock</label>
+        <input type="number" id="prod-stock" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label>URL de imagen (opcional)</label>
+        <input type="text" id="prod-imagen" placeholder="https://...">
+      </div>
+      <button class="btn btn-primario" style="width:100%" onclick="crearProducto()">
+        Agregar producto
+      </button>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

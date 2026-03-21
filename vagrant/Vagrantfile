@@ -1,0 +1,59 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+Vagrant.configure("2") do |config|
+ config.vbguest.auto_update = false
+
+  # VM1 - Backend
+  config.vm.define "backend" do |backend|
+    backend.vm.box = "bento/ubuntu-22.04"
+    backend.vm.hostname = "servidor-backend"
+    backend.vm.network "private_network", ip: "192.168.56.10"
+
+    backend.vm.provider "virtualbox" do |vb|
+      vb.name = "novamarket-backend"
+      vb.memory = "1024"
+      vb.cpus = 1
+    end
+
+    backend.vm.provision "shell", inline: <<-SHELL
+      apt-get update -y
+      apt-get install -y curl git
+
+      # Instalar Node.js 20
+      curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+      apt-get install -y nodejs
+
+      # Instalar PostgreSQL
+      apt-get install -y postgresql postgresql-contrib
+
+      # Instalar Nginx
+      apt-get install -y nginx
+
+      echo "✅ VM Backend lista"
+    SHELL
+  end
+
+  # VM2 - Frontend
+  config.vm.define "frontend" do |frontend|
+    frontend.vm.box = "bento/ubuntu-22.04"
+    frontend.vm.hostname = "servidor-frontend"
+    frontend.vm.network "private_network", ip: "192.168.56.11"
+    frontend.vm.boot_timeout = 300     
+    frontend.vm.synced_folder "../frontend", "/var/www/novamarket"  # ← esta línea
+
+
+    frontend.vm.provider "virtualbox" do |vb|
+      vb.name = "novamarket-frontend"
+      vb.memory = "768"
+      vb.cpus = 1
+    end
+
+    frontend.vm.provision "shell", inline: <<-SHELL
+      apt-get update -y
+      apt-get install -y nginx
+      echo "✅ VM Frontend lista"
+    SHELL
+  end
+
+end

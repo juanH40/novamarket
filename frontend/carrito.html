@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaMarket — Carrito</title>
+  <link rel="stylesheet" href="css/main.css">
+  <style>
+    .carrito-layout {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 1.5rem;
+    }
+    .carrito-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      border-bottom: 1px solid var(--borde);
+    }
+    .carrito-item:last-child { border-bottom: none; }
+    .carrito-item-info { flex: 1; }
+    .carrito-item-nombre { font-weight: 600; margin-bottom: 0.3rem; }
+    .carrito-item-precio { color: var(--primario); font-weight: 700; }
+    .cantidad-control {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .cantidad-btn {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--borde);
+      border-radius: 6px;
+      background: white;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .cantidad-btn:hover { background: var(--fondo); }
+    .btn-eliminar {
+      background: none;
+      border: none;
+      color: var(--error);
+      cursor: pointer;
+      font-size: 1.2rem;
+      padding: 0.3rem;
+    }
+    .resumen-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: var(--sombra);
+      padding: 1.5rem;
+      height: fit-content;
+      position: sticky;
+      top: 80px;
+    }
+    .resumen-titulo {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+    }
+    .resumen-linea {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.8rem;
+      font-size: 0.95rem;
+    }
+    .resumen-total {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding-top: 1rem;
+      border-top: 2px solid var(--borde);
+      margin-top: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .carrito-vacio {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--texto-suave);
+    }
+    .carrito-vacio .icono { font-size: 4rem; margin-bottom: 1rem; }
+
+    /* Checkout */
+    .checkout-form { margin-top: 1rem; }
+    .checkout-form .form-group { margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="/index.html" class="navbar-brand">🛍️ NovaMarket</a>
+    <div class="navbar-links">
+      <a href="/index.html">Plaza</a>
+      <a href="/login.html" id="btn-login">Iniciar sesión</a>
+      <a href="#" id="btn-logout" style="display:none" onclick="logout()">Salir</a>
+      <span id="nombre-usuario" style="color:var(--primario);font-weight:600"></span>
+    </div>
+  </nav>
+
+  <div style="max-width:900px;margin:2rem auto;padding:0 1.5rem">
+    <h1 style="margin-bottom:1.5rem">🛒 Mi carrito</h1>
+  </div>
+
+  <div class="carrito-layout" id="carrito-layout">
+
+    <!-- ITEMS -->
+    <div class="card" id="carrito-items">
+      <div class="loading">Cargando carrito...</div>
+    </div>
+
+    <!-- RESUMEN -->
+    <div class="resumen-card" id="resumen-card" style="display:none">
+      <div class="resumen-titulo">Resumen del pedido</div>
+      <div id="resumen-lineas"></div>
+      <div class="resumen-total">
+        <span>Total</span>
+        <span id="resumen-total">$0.00</span>
+      </div>
+
+      <div class="checkout-form">
+        <div id="error-checkout" class="mensaje-error" style="display:none"></div>
+        <div id="exito-checkout" class="mensaje-exito" style="display:none"></div>
+        <div class="form-group">
+          <label>Dirección de envío</label>
+          <textarea id="direccion-envio" rows="2" placeholder="Calle, ciudad, país..."></textarea>
+        </div>
+        <button class="btn btn-primario" style="width:100%" onclick="realizarCheckout()">
+          Confirmar pedido
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    let carrito = JSON.parse(localStorage.getItem('carrito') || '[]')
+
+    const renderCarrito = () => {
+      const contenedor = document.getElementById('carrito-items')
+      const resumen = document.getElementById('resumen-card')
+
+      if (carrito.length === 0) {
+        contenedor.innerHTML = `
+          <div class="carrito-vacio">
+            <div class="icono">🛒</div>
+            <h3>Tu carrito está vacío</h3>
+            <p style="margin:1rem 0">Explora la plaza y agrega productos</p>
+            <a href="/index.html" class="btn btn-primario">Ir a la plaza</a>
+          </div>
+        `
+        resumen.style.display = 'none'
+        return
+      }
+
+      resumen.style.display = 'block'
+      contenedor.innerHTML = carrito.map((item, i) => `
+        <div class="carrito-item">
+          <div style="font-size:2rem">🛍️</div>
+          <div class="carrito-item-info">
+            <div class="carrito-item-nombre">${item.nombre}</div>
+            <div class="carrito-item-precio">$${item.precio_unitario.toFixed(2)} c/u</div>
+          </div>
+          <div class="cantidad-control">
+            <button class="cantidad-btn" onclick="cambiarCantidad(${i}, -1)">−</button>
+            <span>${item.cantidad}</span>
+            <button class="cantidad-btn" onclick="cambiarCantidad(${i}, 1)">+</button>
+          </div>
+          <div style="font-weight:700;min-width:70px;text-align:right">
+            $${(item.precio_unitario * item.cantidad).toFixed(2)}
+          </div>
+          <button class="btn-eliminar" onclick="eliminarItem(${i})">🗑️</button>
+        </div>
+      `).join('')
+
+      const total = carrito.reduce((s, i) => s + i.precio_unitario * i.cantidad, 0)
+      document.getElementById('resumen-lineas').innerHTML = carrito.map(i => `
+        <div class="resumen-linea">
+          <span>${i.nombre} × ${i.cantidad}</span>
+          <span>$${(i.precio_unitario * i.cantidad).toFixed(2)}</span>
+        </div>
+      `).join('')
+      document.getElementById('resumen-total').textContent = `$${total.toFixed(2)}`
+    }
+
+    const cambiarCantidad = (index, delta) => {
+      carrito[index].cantidad += delta
+      if (carrito[index].cantidad <= 0) carrito.splice(index, 1)
+      localStorage.setItem('carrito', JSON.stringify(carrito))
+      renderCarrito()
+    }
+
+    const eliminarItem = (index) => {
+      carrito.splice(index, 1)
+      localStorage.setItem('carrito', JSON.stringify(carrito))
+      renderCarrito()
+    }
+
+    const realizarCheckout = async () => {
+      const token = getToken()
+      if (!token) {
+        window.location.href = '/login.html'
+        return
+      }
+      const direccion = document.getElementById('direccion-envio').value
+      if (!direccion) {
+        document.getElementById('error-checkout').textContent = 'Ingresa tu dirección de envío'
+        document.getElementById('error-checkout').style.display = 'block'
+        return
+      }
+      try {
+        const data = await ordenesAPI.crear(carrito, direccion)
+        if (data.error) {
+          document.getElementById('error-checkout').textContent = data.error
+          document.getElementById('error-checkout').style.display = 'block'
+          return
+        }
+        localStorage.removeItem('carrito')
+        carrito = []
+        document.getElementById('exito-checkout').textContent =
+          `¡Pedido #${data.orden.id} confirmado! Total: $${data.orden.total}`
+        document.getElementById('exito-checkout').style.display = 'block'
+        document.getElementById('error-checkout').style.display = 'none'
+        setTimeout(() => renderCarrito(), 2000)
+      } catch (err) {
+        document.getElementById('error-checkout').textContent = 'Error de conexión'
+        document.getElementById('error-checkout').style.display = 'block'
+      }
+    }
+
+    const manejarNavbar = () => {
+      const token = getToken()
+      if (token) {
+        document.getElementById('btn-login').style.display = 'none'
+        document.getElementById('btn-logout').style.display = 'block'
+        mostrarUsuario()
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      manejarNavbar()
+      renderCarrito()
+    })
+  </script>
+</body>
+</html>

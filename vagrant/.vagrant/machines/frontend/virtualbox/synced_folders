@@ -1,0 +1,1 @@
+{"virtualbox":{"/var/www/novamarket":{"guestpath":"/var/www/novamarket","hostpath":"/home/ingdatabion/novamarket/frontend","disabled":false,"__vagrantfile":true},"/vagrant":{"guestpath":"/vagrant","hostpath":"/home/ingdatabion/novamarket/vagrant","disabled":false,"__vagrantfile":true}}}
