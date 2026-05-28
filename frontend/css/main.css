@@ -1,3 +1,43 @@
+/* ── Paginación ─────────────────────────────────────────────────────────────── */
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding: 0.5rem 0 1rem;
+}
+
+.paginacion button {
+  background: var(--primario);
+  color: white;
+  border: none;
+  padding: 0.5rem 1.4rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.paginacion button:hover:not(:disabled) {
+  background: var(--primario-oscuro);
+  transform: translateY(-1px);
+}
+
+.paginacion button:disabled {
+  background: var(--borde);
+  color: var(--texto-suave);
+  cursor: not-allowed;
+}
+
+.paginacion span {
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+  min-width: 120px;
+  text-align: center;
+}
+
 /* Variables de color */
 :root {
   --primario: #6C63FF;

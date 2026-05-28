@@ -94,6 +94,45 @@
     }
     .badge-exito { background: #F0FFF4; color: var(--exito); }
 
+    /* Analytics / Charts */
+    .analytics-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin: 2rem 0 1.2rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--texto);
+    }
+    .analytics-header span { color: var(--texto-suave); font-size:0.85rem; font-weight:400; }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+      margin-bottom: 2rem;
+    }
+    .chart-card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.2rem 1.4rem;
+      box-shadow: var(--sombra);
+    }
+    .chart-card h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--texto);
+    }
+    .chart-card-wide {
+      grid-column: 1 / -1;
+    }
+    .chart-loading {
+      text-align: center;
+      padding: 2rem;
+      color: var(--texto-suave);
+      font-size: 0.9rem;
+    }
+
     /* Modal */
     .modal-overlay {
       display: none;
@@ -176,6 +215,30 @@
           </div>
         </div>
 
+        <!-- ANÁLISIS PYSPARK -->
+        <div class="analytics-header">
+          📊 Análisis de demanda
+          <span>· generado con PySpark</span>
+        </div>
+        <div class="charts-grid" id="charts-container">
+          <div class="chart-card">
+            <h4>🔥 Top 10 — Más populares</h4>
+            <div class="chart-loading" id="loading-top">Cargando…</div>
+            <canvas id="chart-top" style="display:none"></canvas>
+          </div>
+          <div class="chart-card">
+            <h4>📉 Top 10 — Menos populares</h4>
+            <div class="chart-loading" id="loading-bottom">Cargando…</div>
+            <canvas id="chart-bottom" style="display:none"></canvas>
+          </div>
+          <div class="chart-card chart-card-wide">
+            <h4>📦 Ventas estimadas por categoría</h4>
+            <div class="chart-loading" id="loading-cat">Cargando…</div>
+            <canvas id="chart-categorias" style="display:none; max-height:280px"></canvas>
+          </div>
+        </div>
+
+        <!-- MIS PRODUCTOS -->
         <div class="card">
           <div class="seccion-header">
             <h3>Mis productos</h3>
@@ -255,6 +318,7 @@
     </div>
   </div>
 
+  <script src="js/chart.min.js"></script>
   <script src="js/api.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/dashboard.js"></script>

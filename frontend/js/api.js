@@ -1,4 +1,4 @@
-const API = 'http://api.novamarket.local'
+const API = window.location.origin
 
 // Token JWT
 const getToken = () => localStorage.getItem('token')

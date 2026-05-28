@@ -1,0 +1,37 @@
+# Secretos — NUNCA al repositorio
+.env
+
+# Dependencias Node
+node_modules/
+**/node_modules/
+
+# Logs
+*.log
+logs/
+
+# Python / PySpark
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+
+# Datasets — se descargan en runtime, no van al repo
+etl/data/*.csv
+etl/data/*.zip
+etl/data/*.json
+!etl/data/.gitkeep
+
+# Directorio postgres-init (creado por docker con permisos root)
+postgres-init/
+
+# Docker
+.dockerignore
+
+# SO
+.DS_Store
+Thumbs.db
+
+# Vagrant (ya no se usa)
+.vagrant/
+*.box
+vagrant/

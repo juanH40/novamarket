@@ -1,0 +1,144 @@
+# ─── Variables reutilizables ──────────────────────────────────────────────────
+x-api-env: &api-env
+  DB_HOST:     postgres
+  DB_USER:     novamarket
+  DB_PASSWORD: novamarket123
+  DB_NAME:     novamarket
+  JWT_SECRET:  novamarket_secret_2025
+
+x-deploy-default: &deploy-default
+  replicas: 1
+  restart_policy:
+    condition: on-failure
+    delay: 5s
+    max_attempts: 5
+
+# ─── Servicios ────────────────────────────────────────────────────────────────
+services:
+
+  # ── Nginx: reverse proxy + frontend estático ──────────────────────────────
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    image: novamarket/nginx:latest
+    ports:
+      - "8080:80"
+    networks:
+      - novamarket-net
+    depends_on:
+      - auth-service
+      - tiendas-service
+      - productos-service
+      - ordenes-service
+    deploy:
+      <<: *deploy-default
+
+  # ── Microservicios Node.js ─────────────────────────────────────────────────
+  auth-service:
+    build: ./services/auth-service
+    image: novamarket/auth-service:latest
+    environment:
+      <<: *api-env
+      PORT: 3001
+    networks:
+      - novamarket-net
+    depends_on:
+      - postgres
+    deploy:
+      <<: *deploy-default
+
+  tiendas-service:
+    build: ./services/tiendas-service
+    image: novamarket/tiendas-service:latest
+    environment:
+      <<: *api-env
+      PORT: 3002
+    networks:
+      - novamarket-net
+    depends_on:
+      - postgres
+    deploy:
+      <<: *deploy-default
+
+  productos-service:
+    build: ./services/productos-service
+    image: novamarket/productos-service:latest
+    environment:
+      <<: *api-env
+      PORT: 3003
+    networks:
+      - novamarket-net
+    depends_on:
+      - postgres
+    deploy:
+      <<: *deploy-default
+
+  ordenes-service:
+    build: ./services/ordenes-service
+    image: novamarket/ordenes-service:latest
+    environment:
+      <<: *api-env
+      PORT: 3004
+    networks:
+      - novamarket-net
+    depends_on:
+      - postgres
+    deploy:
+      <<: *deploy-default
+
+  # ── PostgreSQL ─────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER:     novamarket
+      POSTGRES_PASSWORD: novamarket123
+      POSTGRES_DB:       novamarket
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db-init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - novamarket-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U novamarket -d novamarket"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+      placement:
+        constraints:
+          - node.role == manager
+
+  # ── ETL PySpark (one-shot: carga datos de Kaggle al inicio) ───────────────
+  etl-job:
+    build: ./etl
+    image: novamarket/etl:latest
+    environment:
+      <<: *api-env
+      DATA_PATH:        /data/amazon.csv
+      MAX_PRODUCTS:     "500"
+      KAGGLE_USERNAME:  ${KAGGLE_USERNAME:-}
+      KAGGLE_KEY:       ${KAGGLE_KEY:-}
+    volumes:
+      - ./etl/data:/data
+    networks:
+      - novamarket-net
+    depends_on:
+      - postgres
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 3
+
+# ─── Red overlay (Swarm) ──────────────────────────────────────────────────────
+networks:
+  novamarket-net:
+
+# ─── Volúmenes ────────────────────────────────────────────────────────────────
+volumes:
+  postgres_data:
